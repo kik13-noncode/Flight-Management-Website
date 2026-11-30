@@ -6,13 +6,13 @@ from sqlalchemy.orm import relationship
 from flight import app, db
 
 
-
 # 1. ENUM & MODEL USER
 
 class UserRoleEnum(enum.Enum):
     ADMIN = 1
     USER = 2
     EMPLOYEE = 3
+
 
 class User(db.Model, UserMixin):
     __tablename__ = "user"
@@ -33,14 +33,13 @@ class User(db.Model, UserMixin):
         return self.name
 
 
-
 # 2. MODEL AIRPORT, FLIGHT, TICKET CLASS & SEAT
 
 class Airport(db.Model):
     __tablename__ = "airport"
 
-    id = Column(String(10), primary_key=True)               # Mã chữ cái đầu: TST, NB, DN...
-    name = Column(String(100), nullable=False)              # Tên sân bay (VD: Tân Sơn Nhất)
+    id = Column(String(10), primary_key=True)  # Mã chữ cái đầu: TST, NB, DN...
+    name = Column(String(100), nullable=False)  # Tên sân bay (VD: Tân Sơn Nhất)
     city = Column(String(50), nullable=False, unique=True)  # Tên tỉnh/thành (VD: Sài Gòn)
 
     departing_flights = relationship(
@@ -119,19 +118,18 @@ class Seat(db.Model):
         return f"{self.seat_number} ({self.flight.name if self.flight else ''})"
 
 
-
-
 # -------------------------------------------------------------
 # 3. NẠP DỮ LIỆU MẪU KHI CHẠY FILE
 # -------------------------------------------------------------
 if __name__ == "__main__":
     with app.app_context():
 
-        # db.create_all()
+        db.create_all()
         import hashlib
 
-        u = User(name='admin', username='admin', user_role=UserRoleEnum.ADMIN, password=str(hashlib.md5('12345'.encode('utf-8')).hexdigest()))
-        db.session.add(u)
+        # u = User(name='admin', username='admin', user_role=UserRoleEnum.ADMIN, password=str(hashlib.md5('12345'.encode('utf-8')).hexdigest()))
+        # db.session.add(u)
+
         # Nạp đủ 10 sân bay với id là các chữ cái đầu
         airports_data = [
             {"id": "TSN", "city": "Sài Gòn", "name": "Tân Sơn Nhất"},
@@ -161,7 +159,7 @@ if __name__ == "__main__":
                 "image": "https://res.cloudinary.com/i3c1j8ys/image/upload/v1794078630/images_2.jpg",
                 "From": "Sài Gòn",
                 "To": "Hà Nội",
-                "DepartureDate": "2026-11-22",
+                "DepartureDate": "2026-12-04",
                 "Departure": "20:00",
                 "Arrival": "22:00",
             },
@@ -172,7 +170,7 @@ if __name__ == "__main__":
                 "image": "https://res.cloudinary.com/i3c1j8ys/image/upload/v1794078630/images.jpg",
                 "From": "Sài Gòn",
                 "To": "Hà Nội",
-                "DepartureDate": "2026-11-23",
+                "DepartureDate": "2026-12-05",
                 "Departure": "08:00",
                 "Arrival": "10:00",
             },
@@ -183,7 +181,7 @@ if __name__ == "__main__":
                 "image": "https://res.cloudinary.com/i3c1j8ys/image/upload/v1794078629/images_3.jpg",
                 "From": "Sài Gòn",
                 "To": "Đà Nẵng",
-                "DepartureDate": "2026-11-23",
+                "DepartureDate": "2026-12-05",
                 "Departure": "09:30",
                 "Arrival": "11:00",
             },
@@ -194,7 +192,7 @@ if __name__ == "__main__":
                 "image": "https://res.cloudinary.com/i3c1j8ys/image/upload/v1794078629/images_1.jpg",
                 "From": "Hà Nội",
                 "To": "Khánh Hòa",
-                "DepartureDate": "2026-11-23",
+                "DepartureDate": "2026-12-06",
                 "Departure": "13:00",
                 "Arrival": "15:00",
             },
@@ -205,7 +203,7 @@ if __name__ == "__main__":
                 "image": "https://res.cloudinary.com/i3c1j8ys/image/upload/v1794078630/images_2.jpg",
                 "From": "Sài Gòn",
                 "To": "An Giang",
-                "DepartureDate": "2026-11-24",
+                "DepartureDate": "2026-12-06",
                 "Departure": "07:00",
                 "Arrival": "08:00",
             },
@@ -216,7 +214,7 @@ if __name__ == "__main__":
                 "image": "https://res.cloudinary.com/i3c1j8ys/image/upload/v1794078630/images.jpg",
                 "From": "Đà Nẵng",
                 "To": "Huế",
-                "DepartureDate": "2026-11-24",
+                "DepartureDate": "2026-12-06",
                 "Departure": "10:00",
                 "Arrival": "10:30",
             },
@@ -227,7 +225,7 @@ if __name__ == "__main__":
                 "image": "https://res.cloudinary.com/i3c1j8ys/image/upload/v1794078629/images_1.jpg",
                 "From": "Sài Gòn",
                 "To": "Hải Phòng",
-                "DepartureDate": "2026-11-24",
+                "DepartureDate": "2026-12-06",
                 "Departure": "14:00",
                 "Arrival": "16:00",
             },
@@ -238,7 +236,7 @@ if __name__ == "__main__":
                 "image": "https://res.cloudinary.com/i3c1j8ys/image/upload/v1794078629/images_3.jpg",
                 "From": "Sài Gòn",
                 "To": "Nghệ An",
-                "DepartureDate": "2026-11-25",
+                "DepartureDate": "2026-12-07",
                 "Departure": "07:00",
                 "Arrival": "09:00",
             },
@@ -249,7 +247,7 @@ if __name__ == "__main__":
                 "image": "https://res.cloudinary.com/i3c1j8ys/image/upload/v1794078630/images.jpg",
                 "From": "Hà Nội",
                 "To": "Huế",
-                "DepartureDate": "2026-11-25",
+                "DepartureDate": "2026-12-08",
                 "Departure": "16:00",
                 "Arrival": "17:30",
             },
@@ -260,7 +258,7 @@ if __name__ == "__main__":
                 "image": "https://res.cloudinary.com/i3c1j8ys/image/upload/v1794078630/images_2.jpg",
                 "From": "Khánh Hòa",
                 "To": "Hải Phòng",
-                "DepartureDate": "2026-11-26",
+                "DepartureDate": "2026-12-08",
                 "Departure": "11:00",
                 "Arrival": "13:00",
             },
@@ -287,7 +285,11 @@ if __name__ == "__main__":
             c.ticket_classes = [
                 TicketClass(
                     name="Thương gia", price=float(t["price"]) * 1.30
-                )
+                ),
+                TicketClass(
+                    name="Phổ thông đặc biệt", price=float(t["price"]) * 1.10
+                ),
+                TicketClass(name="Phổ thông", price=float(t["price"])),
 
             ]
 

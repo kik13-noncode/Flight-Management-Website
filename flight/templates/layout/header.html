@@ -6,12 +6,17 @@
         </button>
         <div class="collapse navbar-collapse" id="collapsibleNavbar">
             <ul class="navbar-nav me-auto">
+                {% if not current_user.is_authenticated or current_user.user_role.name == 'USER' %}
                 <li class="nav-item">
                     <a class="nav-link text-white" href="/search">✈️Tìm chuyến bay</a>
                 </li>
+                {% endif %}
+
+                {% if current_user.is_authenticated and current_user.user_role.name == 'USER' %}
                 <li class="nav-item">
                     <a class="nav-link text-white" href="{{ url_for('ve_cua_toi') }}">Vé của tôi</a>
                 </li>
+                {% endif %}
                 {% if current_user.is_authenticated and current_user.user_role.name in ['EMPLOYEE', 'ADMIN'] %}
                 <li class="nav-item">
                     <a class="nav-link text-white" href="/staff/ban-ve">Bán vé</a>
@@ -28,7 +33,7 @@
                         <img src="{{ current_user.avatar }}" width="30" height="30"
                              class="rounded-circle object-fit-cover"/>
 
-                      {{ current_user.name }}
+                        {{ current_user.name }}
                     </a>
                 </li>
 

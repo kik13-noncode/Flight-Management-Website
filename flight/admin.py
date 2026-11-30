@@ -6,7 +6,7 @@ from flask_login import current_user, logout_user
 from markupsafe import Markup
 from wtforms.fields.numeric import FloatField
 
-from flight import app, db, dao
+from flight import app, db, dao, dao_nhan_vien
 from flight.models import Airport, Flight, Seat, TicketClass, UserRoleEnum
 from flight.models_nhan_vien import FareClass, IntermediateStop
 from datetime import datetime
@@ -68,21 +68,24 @@ class StatsView(BaseAuthenticatedView):
     @expose("/")
     def index(self, **kwargs):
         # Doanh thu chuyến bay lọc theo tên
-        revenue_by_flights = dao.cal_revenue_by_flight(kw = request.args.get('kw'))
+        revenue_by_flights, total_revenue = dao.cal_revenue_by_flight(kw = request.args.get('kw'))
         y= request.args.get('year')
         if not y:
             y = datetime.now().year
 
         revenue_by_time = dao.cal_revenue_by_time(time = request.args.get('time','month'),year = y)
+        tickets_by_flights, total_tickets = dao.cal_tickets_by_flight(kw = request.args.get('kw'))
 
         # Thống kê theo hạng ghế
 
-        tickets_by_type = dao.cal_tickets_by_seat_type()
+
 
         return self.render("admin/stats.html",
             revenue_by_flights=revenue_by_flights,
+            total_revenue=total_revenue,
+            total_tickets=total_tickets,
             revenue_by_time=revenue_by_time,
-            tickets_by_type=tickets_by_type)
+            )
 
 
 
@@ -100,21 +103,21 @@ class RegulationView(BaseAuthenticatedView):
 
     @expose("/", methods=["GET", "POST"])
     def index(self):
-        errors, values = [], dao.get_all_rules()      #lấy các quy định mặc định từ csdl, báo lỗi nếu rỗng
+        errors, values = [], dao_nhan_vien.get_all_rules()      #lấy các quy định mặc định từ csdl, báo lỗi nếu rỗng
         if request.method == "POST":
-            clean, errors = dao.validate_rules(request.form)
+            clean, errors = dao_nhan_vien.validate_rules(request.form)
             values.update({k: request.form.get(k, v) for k, v in values.items()})  # cập nhật value từ người dung nhập,
                                                 # nếu lỗi giữ nguyên k nếu không có giá trị thì giữ giá trị cũ v
             if not errors:
                 try:
-                    dao.save_rules(clean)
+                    dao_nhan_vien.save_rules(clean)
                     flash("Đã cập nhật quy định. Các chức năng đặt vé, bán vé, lập lịch áp dụng ngay.", "success")
                     return redirect(request.url)
-                except dao.SaleError as e:
+                except dao_nhan_vien.SaleError as e:
                     errors = e.errors
         return self.render(
             "admin/regulations.html", values=values, errors=errors,
-            labels={k: v[1] for k, v in dao.DEFAULT_RULES.items()}, #lấy phần tử thứ 2 trong quy định mặc định làm label tiếng việt cho input
+            labels={k: v[1] for k, v in dao_nhan_vien.DEFAULT_RULES.items()}, #lấy phần tử thứ 2 trong quy định mặc định làm label tiếng việt cho input
             airport_count=Airport.query.count(),
         )
 

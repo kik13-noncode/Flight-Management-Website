@@ -7,13 +7,13 @@ from flight import models_nhan_vien
 from flight.models import Airport, Flight, User, UserRoleEnum
 
 # Chỉ dùng khi chưa chạy `python -m flight.models` (bảng sân bay còn trống)
-AIRPORTS = [
-    ("TSN", "Tân Sơn Nhất", "Sài Gòn"), ("NB", "Nội Bài", "Hà Nội"),
-    ("DN", "Đà Nẵng", "Đà Nẵng"), ("CR", "Cam Ranh", "Khánh Hòa"),
-    ("PQ", "Phú Quốc", "An Giang"), ("CB", "Cát Bi", "Hải Phòng"),
-    ("PB", "Phú Bài", "Huế"), ("V", "Vinh", "Nghệ An"),
-    ("CT", "Cần Thơ", "Cần Thơ"), ("LK", "Liên Khương", "Lâm Đồng"),
-]
+# AIRPORTS = [
+#     ("TSN", "Tân Sơn Nhất", "Sài Gòn"), ("NB", "Nội Bài", "Hà Nội"),
+#     ("DN", "Đà Nẵng", "Đà Nẵng"), ("CR", "Cam Ranh", "Khánh Hòa"),
+#     ("PQ", "Phú Quốc", "An Giang"), ("CB", "Cát Bi", "Hải Phòng"),
+#     ("PB", "Phú Bài", "Huế"), ("V", "Vinh", "Nghệ An"),
+#     ("CT", "Cần Thơ", "Cần Thơ"), ("LK", "Liên Khương", "Lâm Đồng"),
+# ]
 
 
 class _Form(dict):

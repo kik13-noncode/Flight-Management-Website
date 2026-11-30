@@ -135,10 +135,25 @@ def count_seats_by_flight():
 
 # doanh thu theo từng chuyến bay
 def cal_revenue_by_flight(kw = None):
-    query = (db.session.query(Flight.id,Flight.name,func.count(Ticket.price)).join(Ticket, Ticket.flight_id == Flight.id).group_by(Flight.id))
+    """Doanh thu theo từng chuyến bay + tổng doanh thu."""
+    query = (
+        db.session.query(
+            Flight.id,
+            Flight.name,  # Mã chuyến bay / Hãng
+            func.coalesce(func.sum(Ticket.price), 0).label("revenue")
+        )
+        .outerjoin(Ticket, Ticket.flight_id == Flight.id)
+        .group_by(Flight.id, Flight.name)
+        .order_by(Flight.id)
+    )
+
     if kw:
         query = query.filter(Flight.name.contains(kw))
-    return query.all()
+
+    results = query.all()
+    total_revenue = sum(item[2] or 0 for item in results)
+
+    return results, total_revenue
 
 # Doanh thu theo tháng
 def cal_revenue_by_time(time='month', year=None):
@@ -150,7 +165,23 @@ def cal_revenue_by_time(time='month', year=None):
             .order_by(extract(time, Invoice.created_at)))
     return query.all()
 
-# số vé bán theo hạng ghế
-def cal_tickets_by_seat_type():
-    return (db.session.query(Seat.seat_type, func.count(Seat.id)).filter(Seat.is_booked == True)
-            .group_by(Seat.seat_type).all())
+# số vé bán
+def cal_tickets_by_flight(kw=None):
+    query = (
+        db.session.query(
+            Flight.id,
+            Flight.name,
+            func.count(Ticket.id).label("ticket_count")
+        )
+        .outerjoin(Ticket, Ticket.flight_id == Flight.id)
+        .group_by(Flight.id, Flight.name)
+        .order_by(Flight.id)
+    )
+
+    if kw:
+        query = query.filter(Flight.name.contains(kw))
+
+    results = query.all()
+    total_tickets = sum(item[2] or 0 for item in results)
+
+    return results, total_tickets
