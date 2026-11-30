@@ -15,8 +15,7 @@ app.register_blueprint(lap_lich_bp)
 
 @app.route("/")
 def index():
-    if current_user.is_authenticated:
-        logout_user()
+
     from_city = request.args.get("from_city")
     to_city = request.args.get("to_city")
     departure_date = request.args.get("departure_date")
