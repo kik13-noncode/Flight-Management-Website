@@ -286,9 +286,7 @@ if __name__ == "__main__":
                 TicketClass(
                     name="Thương gia", price=float(t["price"]) * 1.30
                 ),
-                TicketClass(
-                    name="Phổ thông đặc biệt", price=float(t["price"]) * 1.10
-                ),
+
                 TicketClass(name="Phổ thông", price=float(t["price"])),
 
             ]
