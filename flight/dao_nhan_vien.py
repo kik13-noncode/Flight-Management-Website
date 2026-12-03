@@ -78,17 +78,17 @@ def validate_rules(form):
     if clean["max_airports"] < max(2, airport_count):
         errors.append(f"Số sân bay tối đa phải >= 2 và không nhỏ hơn số sân bay hiện có ({airport_count}).")
     if clean["min_flight_minutes"] < 1:
-        errors.append("Thời gian bay tối thiểu phải >= 1 phút.")
+        errors.append("Thời gian bay tối thiểu phải >= 1 phút")
     if clean["max_stops"] < 0:
-        errors.append("Số sân bay trung gian tối đa không được âm.")
+        errors.append("Số sân bay trung gian tối đa không được âm")
     if clean["min_stop_minutes"] < 0:
         errors.append("Thời gian dừng tối thiểu không được âm.")
     if clean["max_stop_minutes"] < clean["min_stop_minutes"]:
-        errors.append("Thời gian dừng tối đa phải >= thời gian dừng tối thiểu.")
+        errors.append("Thời gian dừng tối đa phải >= thời gian dừng tối thiểu")
     if clean["sell_before_hours"] < 0:
-        errors.append("Thời gian đóng bán vé tại quầy không được âm.")
+        errors.append("Thời gian đóng bán vé tại quầy không được âm")
     if clean["book_before_hours"] < 0:
-        errors.append("Thời gian đóng đặt vé online không được âm.")
+        errors.append("Thời gian đóng đặt vé online không được âm")
     return clean, errors
 
 
@@ -105,7 +105,7 @@ def save_rules(clean):
         db.session.commit()
     except SQLAlchemyError:
         db.session.rollback()
-        raise SaleError("Lỗi CSDL, chưa lưu được quy định. Quy định cũ được giữ nguyên.")
+        raise SaleError("Lỗi CSDL, chưa lưu được quy định. Quy định cũ được giữ nguyên")
 
 
 def load_fare_classes(active_only=False):
@@ -136,7 +136,7 @@ def load_airports():
 # BÁN VÉ
 # ---------------------------------------------------------------------
 class SaleError(Exception):
-    """Lỗi nghiệp vụ. .errors là danh sách thông báo hiển thị cho nhân viên."""
+    """Lỗi nghiệp vụ. .errors là danh sách thông báo hiển thị cho nhân viên"""
 
     def __init__(self, errors):
         if isinstance(errors, str):
@@ -150,19 +150,19 @@ def departure_datetime(flight):
 
 
 def is_open_for_sale(flight, now=None):
-    """Chuyến bay còn mở bán tại quầy nếu giờ khởi hành còn cách hiện tại từ sell_before_hours giờ."""
+    """Chuyến bay còn mở bán tại quầy nếu giờ khởi hành còn cách hiện tại từ sell_before_hours giờ"""
     now = now or datetime.now()
     return departure_datetime(flight) - now >= timedelta(hours=get_rule("sell_before_hours"))
 
 
 def is_open_for_booking(flight, now=None):
-    """Khách đặt vé online chỉ được đặt khi giờ khởi hành còn cách hiện tại từ book_before_hours giờ."""
+    """Khách đặt vé online chỉ được đặt khi giờ khởi hành còn cách hiện tại từ book_before_hours giờ"""
     now = now or datetime.now()
     return departure_datetime(flight) - now >= timedelta(hours=get_rule("book_before_hours"))
 
 
 def price_of(flight, seat_type):
-    """Giá vé của một loại ghế: lấy từ TicketClass trùng tên, không có thì lấy giá chuyến bay."""
+    """Giá vé của một loại ghế: lấy từ TicketClass trùng tên, không có thì lấy giá chuyến bay"""
     for tc in flight.ticket_classes:
         if tc.name.strip() == seat_type:
             return tc.price or 0
@@ -183,9 +183,9 @@ def free_seat_counts(flight_ids):
 
 
 def search_sellable_flights(from_city=None, to_city=None, departure_date=None, name=None):
-    """Tìm chuyến bay cho nhân viên: chỉ giữ chuyến còn mở bán và còn ghế trống.
+    """Tìm chuyến bay cho nhân viên: chỉ giữ chuyến còn mở bán và còn ghế trống
 
-    Trả về (danh sách {flight, types:[{name, price, free}]}, số chuyến bị đóng bán).
+    Trả về (danh sách {flight, types:[{name, price, free}]}, số chuyến bị đóng bán)
     """
     query = Flight.query
     if from_city:
@@ -247,18 +247,18 @@ def validate_passenger(info, label):
     id_number = (info.get("id_number") or "").strip()
     phone = (info.get("phone") or "").strip()
     if not name:
-        errors.append(f"Ghế {label}: chưa nhập họ tên hành khách.")
+        errors.append(f"Ghế {label}: chưa nhập họ tên hành khách")
     elif len(name) > 100:
-        errors.append(f"Ghế {label}: họ tên quá dài.")
+        errors.append(f"Ghế {label}: họ tên quá dài")
     if not _ID_RE.match(id_number):
-        errors.append(f"Ghế {label}: CMND/CCCD phải gồm 9 hoặc 12 chữ số.")
+        errors.append(f"Ghế {label}: CMND/CCCD phải gồm 9 hoặc 12 chữ số")
     if not _PHONE_RE.match(phone):
-        errors.append(f"Ghế {label}: số điện thoại phải gồm 10 chữ số, bắt đầu bằng 0.")
+        errors.append(f"Ghế {label}: số điện thoại phải gồm 10 chữ số, bắt đầu bằng 0")
     return errors
 
 
 def create_sale(staff_id, flight_id, passengers):
-    """Bán vé tại quầy: tạo 1 hóa đơn cho nhiều ghế (luồng thay thế 3.2).
+    """Bán vé tại quầy: tạo 1 hóa đơn cho nhiều ghế (luồng thay thế 3.2)
 
     passengers: {seat_id(int): {"name", "id_number", "phone"}}
     Toàn bộ ghi CSDL nằm trong một transaction. Lỗi CSDL -> rollback (ngoại lệ 5.1).
@@ -269,9 +269,9 @@ def create_sale(staff_id, flight_id, passengers):
     if not is_open_for_sale(flight):
         # Ngoại lệ 2.1: chuyến bay trước 4h không còn mở bán
         raise SaleError("Chuyến bay đã đóng bán (chỉ bán trước giờ khởi hành "
-                        f"{get_rule('sell_before_hours')} giờ).")
+                        f"{get_rule('sell_before_hours')} giờ)")
     if not passengers:
-        raise SaleError("Chưa chọn ghế nào.")
+        raise SaleError("Chưa chọn ghế nào")
 
     try:
         seats = (
@@ -280,12 +280,12 @@ def create_sale(staff_id, flight_id, passengers):
             .all()
         )
         if len(seats) != len(passengers):
-            raise SaleError("Có ghế không thuộc chuyến bay này.")
+            raise SaleError("Có ghế không thuộc chuyến bay này")
 
         errors = []
         for seat in seats:
             if seat.is_booked:
-                errors.append(f"Ghế {seat.seat_number} không còn trống, vui lòng chọn ghế khác.")
+                errors.append(f"Ghế {seat.seat_number} không còn trống, vui lòng chọn ghế khác")
             errors += validate_passenger(passengers[seat.id], seat.seat_number)
         if errors:
             raise SaleError(errors)
@@ -341,7 +341,7 @@ def _to_float(text):
 def parse_and_validate_schedule(form):
     """Đọc form lập lịch và kiểm tra theo quy định.
 
-    Trả về (data, errors). Nếu errors rỗng thì data đã sẵn sàng cho create_schedule.
+    Trả về (data, errors). Nếu errors rỗng thì data đã sẵn sàng cho create_schedule
     """
     errors = []
     airports = {a.id: a for a in load_airports()}

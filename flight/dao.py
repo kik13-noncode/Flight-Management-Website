@@ -62,7 +62,7 @@ def check_login(username, password):
 
 
 def load_cities():
-    """Danh sách tỉnh/thành có sân bay (dùng cho ô chọn điểm đi / điểm đến)."""
+    #Danh sách tỉnh/thành có sân bay (dùng cho ô chọn điểm đi / điểm đến).
     return [c for (c,) in db.session.query(Airport.city).order_by(Airport.city).all()]
 
 
@@ -126,7 +126,7 @@ def get_user_tickets(user_id):
 # THỐNG KÊ BÁO CÁO
 # Số ghế đã bán cho từng chuyến bay
 def count_seats_by_flight():
-    """Số ghế đã bán theo từng chuyến bay (tương tự count_products_by_cate)."""
+    """Số ghế đã bán theo từng chuyến bay """
     return (db.session.query(Flight.id,Flight.name,func.count(Seat.id))
             .join(Seat, Seat.flight_id == Flight.id, isouter=True)
             .filter(Seat.is_booked == True)
@@ -135,7 +135,7 @@ def count_seats_by_flight():
 
 # doanh thu theo từng chuyến bay
 def cal_revenue_by_flight(kw = None):
-    """Doanh thu theo từng chuyến bay + tổng doanh thu."""
+    """Doanh thu theo từng chuyến bay + tổng doanh thu"""
     query = (
         db.session.query(
             Flight.id,

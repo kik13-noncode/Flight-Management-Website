@@ -8,7 +8,7 @@ from flight import models  # noqa: F401  (đảm bảo các bảng gốc đã đ
 
 
 class IntermediateStop(db.Model):
-    """Sân bay trung gian của một chuyến bay (kèm thời gian dừng, ghi chú)."""
+    """Sân bay trung gian của một chuyến bay (kèm thời gian dừng, ghi chú)"""
     __tablename__ = "intermediate_stop"
 
     id = Column(Integer, primary_key=True, autoincrement=True)
@@ -27,7 +27,7 @@ class IntermediateStop(db.Model):
 
 
 class Invoice(db.Model):
-    """Hóa đơn bán vé tại quầy (1 hóa đơn có thể gồm nhiều vé)."""
+    """Hóa đơn bán vé tại quầy (1 hóa đơn có thể gồm nhiều vé)"""
     __tablename__ = "invoice"
 
     id = Column(Integer, primary_key=True, autoincrement=True)
@@ -41,7 +41,7 @@ class Invoice(db.Model):
 
 
 class Ticket(db.Model):
-    """Vé bán tại quầy: gắn với 1 ghế và thông tin hành khách."""
+    """Vé bán tại quầy: gắn với 1 ghế và thông tin hành khách"""
     __tablename__ = "ticket"
 
     id = Column(Integer, primary_key=True, autoincrement=True)
@@ -76,7 +76,7 @@ class Payment(db.Model):
 
 
 class Regulation(db.Model):
-    """Quy định hệ thống (admin có thể thay đổi). Giá trị mặc định xem dao_nhan_vien.py."""
+    """Quy định hệ thống (admin có thể thay đổi). Giá trị mặc định xem dao_nhan_vien.py"""
     __tablename__ = "regulation"
 
     rule_key = Column(String(50), primary_key=True)
@@ -85,10 +85,10 @@ class Regulation(db.Model):
 
 
 class FareClass(db.Model):
-    """Hạng vé theo quy định: admin thay đổi số lượng hạng vé và bảng đơn giá vé mặc định.
+    """Hạng vé theo quy định: admin thay đổi số lượng hạng vé và bảng đơn giá vé mặc định
 
-    name trùng với Seat.seat_type / TicketClass.name; prefix là tiền tố số ghế (E1, F1, ...).
-    default_price là đơn giá gợi ý khi nhân viên lập lịch chuyến bay mới.
+    name trùng với Seat.seat_type / TicketClass.name; prefix là tiền tố số ghế (E1, F1, ...)
+    default_price là đơn giá gợi ý khi nhân viên lập lịch chuyến bay mới
     """
     __tablename__ = "fare_class"
 

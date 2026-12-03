@@ -17,7 +17,7 @@ from flight.models import Airport, Flight, User, UserRoleEnum
 
 
 class _Form(dict):
-    """Giả lập request.form (chỉ cần get / getlist)."""
+    """Giả lập request.form (chỉ cần get / getlist)"""
 
     def get(self, key, default=None):
         values = dict.get(self, key)

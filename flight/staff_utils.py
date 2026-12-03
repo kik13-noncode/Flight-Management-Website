@@ -12,7 +12,7 @@ def is_staff(user):
 
 
 def staff_required(view):
-    """Chỉ cho nhân viên (hoặc admin) vào. Chưa đăng nhập thì chuyển sang trang đăng nhập."""
+    """Chỉ cho nhân viên (hoặc admin) vào. Chưa đăng nhập thì chuyển sang trang đăng nhập"""
 
     @wraps(view)
     def wrapper(*args, **kwargs):

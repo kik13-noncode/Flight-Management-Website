@@ -99,7 +99,7 @@ class LogoutView(BaseView):
         return current_user.is_authenticated
 
 class RegulationView(BaseAuthenticatedView):
-    """Trang gom các quy định dạng số: bay, sân bay trung gian, thời gian bán/đặt vé, số sân bay."""
+    """Trang gom các quy định dạng số: bay, sân bay trung gian, thời gian bán/đặt vé, số sân bay"""
 
     @expose("/", methods=["GET", "POST"])
     def index(self):
@@ -123,7 +123,7 @@ class RegulationView(BaseAuthenticatedView):
 
 
 class AirportView(AuthenticatedView):
-    """Quản lý sân bay; tổng số sân bay bị giới hạn bởi quy định max_airports."""
+    """Quản lý sân bay; tổng số sân bay bị giới hạn bởi quy định max_airports"""
     column_list = ["id", "name", "city"]
     column_labels = {"id": "Mã sân bay", "name": "Tên sân bay", "city": "Tỉnh/Thành"}
     column_searchable_list = ["id", "name", "city"]
@@ -138,8 +138,8 @@ class AirportView(AuthenticatedView):
             limit = dao.get_rule("max_airports")
             # loại chính bản ghi đang thêm (đã nằm trong session) khỏi phép đếm
             if Airport.query.filter(Airport.id != model.id).count() >= limit:
-                raise ValidationError(f"Đã đạt số sân bay tối đa theo quy định ({limit}). "
-                                      "Hãy tăng quy định trước khi thêm sân bay.")
+                raise ValidationError(f"Đã đạt số sân bay tối đa theo quy định ({limit}) "
+                                      "Hãy tăng quy định trước khi thêm sân bay")
 
     def delete_model(self, model):
         used = (Flight.query.filter((Flight.from_airport_id == model.id)
@@ -150,9 +150,9 @@ class AirportView(AuthenticatedView):
             return False
         return super().delete_model(model)
 
-
+#Quản lý số lượng hạng vé và bảng đơn giá vé mặc định."""
 class FareClassView(AuthenticatedView):
-    """Quản lý số lượng hạng vé và bảng đơn giá vé mặc định."""
+
     column_list = ["rank", "name", "prefix", "default_price", "is_active"]
     column_labels = {"rank": "Thứ hạng", "name": "Tên hạng vé", "prefix": "Tiền tố ghế",
                      "default_price": "Đơn giá mặc định (VNĐ)", "is_active": "Đang áp dụng"}
@@ -168,13 +168,13 @@ class FareClassView(AuthenticatedView):
 
     def on_model_change(self, form, model, is_created):
         if model.default_price is None or model.default_price < 0:
-            raise ValidationError("Đơn giá phải là số không âm.")
+            raise ValidationError("Đơn giá phải là số không âm")
         if model.rank is None or model.rank < 1:
-            raise ValidationError("Thứ hạng phải >= 1.")
+            raise ValidationError("Thứ hạng phải >= 1")
         model.name = (model.name or "").strip()
         model.prefix = (model.prefix or "").strip().upper()
         if not model.name or not model.prefix:
-            raise ValidationError("Tên hạng vé và tiền tố ghế không được để trống.")
+            raise ValidationError("Tên hạng vé và tiền tố ghế không được để trống")
 
     def delete_model(self, model):
         used = Seat.query.filter_by(seat_type=model.name).count()
